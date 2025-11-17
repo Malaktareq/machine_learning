@@ -73,5 +73,48 @@ plt.show()
 sns.histplot(df['Price ($)'])
 plt.title("Price after transformation")
 plt.show()
-#------------split data to avoid leakage--------------
+#-----------drop te unnecessary columns------------
+df.drop('Gender',axis=1, inplace=True)
+df.drop('Car_id',axis=1, inplace=True)
+df.drop('Color',axis=1, inplace=True)
+df.drop('Customer Name',axis=1, inplace=True)
+df.drop('Dealer_No ',axis=1, inplace=True)
+df.drop('Dealer_Region',axis=1, inplace=True)
+df.drop('Dealer_Name',axis=1, inplace=True)
+df.drop('Phone',axis=1, inplace=True)
+df.drop('Date',axis=1, inplace=True)
+#----------grouping company column to use it later in encoding part-------
+#----create mapping dictionary-------------------------
+brand_group = {
+    'Toyota': 'Economy','Honda': 'Economy','Hyundai': 'Economy',
+    'Nissan': 'Economy','Kia': 'Economy','Mazda': 'Economy',
+    'Subaru': 'Economy',
+    
+    'Ford': 'MidRange','Chevrolet': 'MidRange','Volkswagen': 'MidRange',
+    'Chrysler': 'MidRange',
+    
+    'BMW': 'Luxury','Mercedes': 'Luxury','Audi': 'Luxury','Lexus': 'Luxury',
+    'Infiniti': 'Luxury','Cadillac': 'Luxury','Acura': 'Luxury',
+    
+    'GMC': 'Utility','Ram': 'Utility','Dodge': 'Utility'
+}
+df['Company_Type'] = df['Company'].map(brand_group)
+df['Company_Type'] = df['Company_Type'].fillna("Other")
+df.drop('Company', axis=1 , inplace= True)
+# The 'Model' column contains hundreds of unique car model names.
+# Encoding it would create too many columns and add noise.
+# We already grouped car manufacturers into company segments (Economy, MidRange, Luxury, Utility),
+# which captures the price/category patterns far better than raw model names.
+# Therefore, 'Model' is dropped to keep the dataset simple and avoid high dimensionality.
+df.drop('Model', axis=1 , inplace= True)
+temp_df = pd.get_dummies(df.copy(), drop_first=True)
+sns.heatmap(temp_df.corr(),annot=True)
+plt.title("Correlation Heatmap")
+plt.show()
+#-----------since transmission and engine have 1 colloration----
+df.drop('Engine',axis=1,inplace=True)
+print(df.info())
+#---------saved the cleaned data------------
+df.to_csv("clean_car_data.csv", index=False)
+
 
