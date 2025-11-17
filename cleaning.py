@@ -116,5 +116,3 @@ df.drop('Engine',axis=1,inplace=True)
 print(df.info())
 #---------saved the cleaned data------------
 df.to_csv("clean_car_data.csv", index=False)
-
-
